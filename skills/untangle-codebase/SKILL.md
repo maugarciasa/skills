@@ -1,13 +1,17 @@
 ---
 name: untangle-codebase
-description: Untangle a whole codebase in one pass, so agents working in it read less per change, break less without noticing, and debug faster.
+description: Untangle a codebase one area per pass, so agents working in it read less per change, break less without noticing, and debug faster.
 disable-model-invocation: true
-argument-hint: "[optional area or concern to focus on]"
+argument-hint: "[area or concern to focus on]"
 ---
 
-Start a thorough refactor of this codebase and complete it to the end.
+Start a thorough refactor of one area of this codebase and complete it to the end.
 
 Treat this as a goal.
+
+**Scope of a pass:** the area the user named; with none named, the area where leverage is highest. A pass ends when that area meets "You're done when" below and is delivered. Problems found outside it go in the decision log for a later pass, not into this one.
+
+**Contracts outside the code:** database schema, migrations, SQL functions, access policies, public routes, webhooks and other interfaces that something outside the repository depends on are not changed in passing. Change one only by the project's own rules for that kind of change; where the project has none, write it in the decision log as a proposed fix and leave it out of the pass.
 
 **Why do this at all?**
 
@@ -73,6 +77,10 @@ Write each fix above the problems it solves, as in the [decision log example](#d
 
 Remove the special cases the redesign makes unnecessary, and keep the ones the system still needs. Don't go looking for bugs separately. A structural fix may fix some along the way, which is fine.
 
+Where tests pin the behavior you are about to touch, make sure they cover the edge values the stored data can actually hold, not only the happy path: read the column types and the migrations to learn them, since old rows can keep values that today's validation rejects.
+
+When a fix moves, renames or removes something, search the docs and comments for its old name and path, and update them in the same change.
+
 If the user chose Comments:
 
 - Comments that restate the implementation, like `// sort first so the binary search works`, only change when it does, so they have no reason of their own to change. Remove them, even if they're phrased as a why.
@@ -88,6 +96,8 @@ If the user chose Tests, do this last, because tests are your regression safety 
 **5. Check, and repeat until done**
 
 Have subagents search for special cases, hidden links, needless links and surplus. **Do not stop until there is nothing worth fixing left.**
+
+Before delivering, have the whole diff reviewed for bugs by a reviewer that did not write it, and fix what it finds. The search above looks for tangles, not for behavior the refactor broke.
 
 You're done when:
 
